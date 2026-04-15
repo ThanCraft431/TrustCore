@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestionnaire de comptes local</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="background-glow glow-one"></div>
+  <div class="background-glow glow-two"></div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-header">
+        <img src="Logo.png" alt="Logo du gestionnaire" class="brand-logo">
+        <div>
+          <p class="eyebrow">100% local</p>
+          <h1>Gestionnaire de comptes</h1>
+          <p class="subtitle">
+            Coffre local avec acces protege par identifiant et mot de passe, conserve sur cet appareil.
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="profile-chip" id="activeProfileName">Profil local</div>
+        <span class="counter" id="accountCount">0 compte</span>
+        <button type="button" class="secondary-button" id="openSettingsButton">Parametres</button>
+        <button type="button" class="primary-button" id="openModalButton">Ajouter un compte</button>
+      </div>
+    </header>
+
+    <section class="control-bar">
+      <input type="search" id="searchInput" placeholder="Rechercher un site, une URL, un email ou un pays">
+      <div class="toolbar-actions">
+        <button type="button" class="secondary-button" id="lockAppButton">Verrouiller</button>
+        <button type="button" class="secondary-button" id="exportButton">Exporter JSON</button>
+        <label class="secondary-button import-label">
+          Importer JSON
+          <input type="file" id="importInput" accept=".json">
+        </label>
+      </div>
+    </section>
+
+    <div id="messageBox" class="message-box" hidden></div>
+
+    <section class="list-panel">
+      <div class="list-heading">
+        <div>
+          <h2 class="eyebrow">Mes comptes</h2>
+          <p class="list-subtitle">Tous les comptes restent stockes en local sur cet appareil.</p>
+        </div>
+      </div>
+
+      <div id="accountList" class="account-list"></div>
+    </section>
+  </main>
+
+  <section class="pin-screen hidden" id="pinScreen">
+    <div class="pin-panel">
+      <div class="pin-orb"></div>
+      <p class="eyebrow" id="pinEyebrow">Securite</p>
+      <h2 id="pinTitle">Connexion</h2>
+      <p class="pin-copy" id="pinDescription"></p>
+
+      <div class="auth-switch">
+        <button type="button" class="secondary-button" id="showCreateModeButton">Creer un compte</button>
+        <button type="button" class="ghost-button" id="showLoginModeButton">Connexion</button>
+      </div>
+
+      <form id="pinForm" class="pin-form" autocomplete="off">
+        <label id="profileSelectWrap" class="hidden">
+          <span>Identifiant</span>
+          <input type="text" id="loginUsername" placeholder="Votre identifiant">
+        </label>
+
+        <div id="setupProfileFields" class="optional-section hidden">
+          <p class="section-title">Nouveau compte local</p>
+          <div class="optional-grid">
+            <label><span>Prenom</span><input type="text" id="setupFirstName" placeholder="Ex: Alex"></label>
+            <label><span>Nom</span><input type="text" id="setupLastName" placeholder="Ex: Martin"></label>
+            <label><span>Identifiant</span><input type="text" id="setupUsername" placeholder="Ex: alex01"></label>
+            <label><span>Couleur du profil</span><input type="color" id="setupProfileColor" value="#45f3ff"></label>
+            <label><span>Email par defaut</span><input type="email" id="setupDefaultSiteEmail" placeholder="Ex: nom@email.com"></label>
+            <label><span>Pays par defaut</span><input type="text" id="setupDefaultCountry" placeholder="Ex: France"></label>
+            <label><span>Ville par defaut</span><input type="text" id="setupDefaultCity" placeholder="Ex: Paris"></label>
+            <label><span>Telephone par defaut</span><input type="text" id="setupDefaultPhone" placeholder="Ex: 06 00 00 00 00"></label>
+            <label><span>Email de recuperation</span><input type="email" id="setupDefaultRecoveryEmail" placeholder="Ex: secours@email.com"></label>
+            <label><span>Question secrete</span><input type="text" id="setupDefaultSecurityQuestion" placeholder="Ex: Nom de ton chien"></label>
+          </div>
+        </div>
+
+        <label>
+          <span id="pinLabel">Mot de passe</span>
+          <input type="password" id="pinInput" placeholder="Votre mot de passe" required>
+        </label>
+
+        <label id="pinConfirmWrap" class="hidden">
+          <span>Confirmer le mot de passe</span>
+          <input type="password" id="pinConfirmInput" placeholder="Confirmer le mot de passe">
+        </label>
+
+        <div id="pinMessage" class="inline-message" hidden></div>
+        <button type="submit" class="primary-button pin-submit" id="pinSubmitButton">Valider</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="modal hidden" id="accountModal" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Nouveau compte</p>
+          <h2>Ajouter une entree</h2>
+        </div>
+        <button type="button" class="ghost-button close-button" data-close-modal="accountModal">Fermer</button>
+      </div>
+
+      <form id="accountForm" class="account-form" autocomplete="off">
+        <label><span>Nom du site</span><input type="text" id="siteName" placeholder="Ex: Discord" required></label>
+        <label><span>URL</span><input type="url" id="siteUrl" placeholder="https://exemple.com" required></label>
+        <label><span>Email / identifiant</span><input type="text" id="siteEmail" placeholder="nom@email.com" required></label>
+
+        <label>
+          <span>Mot de passe</span>
+          <div class="password-row">
+            <input type="password" id="sitePassword" placeholder="Mot de passe" required>
+            <button type="button" class="ghost-button" id="togglePassword">Voir</button>
+          </div>
+        </label>
+
+        <label><span>Note</span><textarea id="siteNote" rows="3" placeholder="Optionnel"></textarea></label>
+
+        <div class="optional-section">
+          <p class="section-title">Informations optionnelles</p>
+          <div class="optional-grid">
+            <label><span>Pseudo</span><input type="text" id="username" placeholder="Ex: monpseudo"></label>
+            <label><span>Pays</span><input type="text" id="country" placeholder="Ex: France"></label>
+            <label><span>Ville</span><input type="text" id="city" placeholder="Ex: Paris"></label>
+            <label><span>Date de naissance</span><input type="date" id="birthDate"></label>
+            <label><span>Prenom</span><input type="text" id="firstName" placeholder="Ex: Alex"></label>
+            <label><span>Nom</span><input type="text" id="lastName" placeholder="Ex: Martin"></label>
+            <label><span>Telephone</span><input type="text" id="phone" placeholder="Ex: 06 00 00 00 00"></label>
+            <label><span>Email de recuperation</span><input type="email" id="recoveryEmail" placeholder="Ex: secours@email.com"></label>
+            <label><span>Question secrete</span><input type="text" id="securityQuestion" placeholder="Ex: Nom de ton chien"></label>
+            <label><span>Reponse secrete</span><input type="text" id="securityAnswer" placeholder="Ex: Max"></label>
+            <label class="full-span"><span>Infos 2FA / codes backup</span><textarea id="twoFactorInfo" rows="3" placeholder="Ex: application, codes de secours, notes 2FA"></textarea></label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-button">Enregistrer</button>
+          <button type="reset" class="secondary-button">Vider</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="modal hidden" id="settingsModal" aria-hidden="true">
+    <div class="modal-panel settings-panel">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Securite</p>
+          <h2>Parametres</h2>
+        </div>
+        <button type="button" class="ghost-button close-button" data-close-modal="settingsModal">Fermer</button>
+      </div>
+
+      <form id="settingsForm" class="account-form" autocomplete="off">
+        <div class="optional-section">
+          <p class="section-title">Profil actif</p>
+          <div id="currentProfileSummary" class="inline-message">Aucun profil actif</div>
+          <div class="optional-grid">
+            <label><span>Prenom du profil</span><input type="text" id="profileFirstName" placeholder="Ex: Alex"></label>
+            <label><span>Nom du profil</span><input type="text" id="profileLastName" placeholder="Ex: Martin"></label>
+            <label><span>Identifiant</span><input type="text" id="profileUsername" placeholder="Ex: alex01"></label>
+            <label><span>Couleur / avatar</span><input type="color" id="profileColor" value="#45f3ff"></label>
+          </div>
+        </div>
+
+        <div class="optional-section">
+          <p class="section-title">Changer le mot de passe</p>
+          <div class="optional-grid">
+            <label><span>Mot de passe actuel</span><input type="password" id="currentPin" placeholder="Mot de passe actuel"></label>
+            <label><span>Nouveau mot de passe</span><input type="password" id="newPin" placeholder="Nouveau mot de passe"></label>
+            <label><span>Confirmer le nouveau mot de passe</span><input type="password" id="confirmNewPin" placeholder="Confirmer"></label>
+          </div>
+        </div>
+
+        <div class="optional-section">
+          <p class="section-title">Valeurs par defaut</p>
+          <div class="optional-grid">
+            <label><span>Email par defaut</span><input type="email" id="defaultSiteEmail" placeholder="Ex: nom@email.com"></label>
+            <label><span>Pays par defaut</span><input type="text" id="defaultCountry" placeholder="Ex: France"></label>
+            <label><span>Ville par defaut</span><input type="text" id="defaultCity" placeholder="Ex: Paris"></label>
+            <label><span>Prenom par defaut</span><input type="text" id="defaultFirstName" placeholder="Ex: Alex"></label>
+            <label><span>Nom par defaut</span><input type="text" id="defaultLastName" placeholder="Ex: Martin"></label>
+            <label><span>Telephone par defaut</span><input type="text" id="defaultPhone" placeholder="Ex: 06 00 00 00 00"></label>
+            <label><span>Email de recuperation par defaut</span><input type="email" id="defaultRecoveryEmail" placeholder="Ex: secours@email.com"></label>
+            <label><span>Question secrete par defaut</span><input type="text" id="defaultSecurityQuestion" placeholder="Ex: Nom de ton chien"></label>
+          </div>
+        </div>
+
+        <div id="settingsMessage" class="inline-message" hidden></div>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-button">Enregistrer</button>
+          <button type="button" class="secondary-button" id="logoutButton">Se deconnecter</button>
+          <button type="button" class="secondary-button" id="lockFromSettingsButton">Verrouiller maintenant</button>
+          <button type="button" class="danger-button" id="deleteProfileButton">Supprimer le profil actif</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="modal hidden" id="secureActionModal" aria-hidden="true">
+    <div class="modal-panel secure-panel">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Verification</p>
+          <h2 id="secureActionTitle">Entrer le mot de passe</h2>
+        </div>
+        <button type="button" class="ghost-button close-button" data-close-modal="secureActionModal">Annuler</button>
+      </div>
+
+      <p class="pin-copy" id="secureActionDescription">
+        Le mot de passe du compte est demande avant d'ouvrir un site ou de voir un mot de passe.
+      </p>
+
+      <form id="secureActionForm" class="account-form" autocomplete="off">
+        <label><span>Mot de passe</span><input type="password" id="securePinInput" placeholder="Entrer votre mot de passe" required></label>
+        <div id="secureActionMessage" class="inline-message" hidden></div>
+        <div class="form-actions"><button type="submit" class="primary-button">Valider</button></div>
+      </form>
+    </div>
+  </section>
+
+  <template id="accountCardTemplate">
+    <article class="account-card">
+      <div class="account-top">
+        <div class="account-brand">
+          <div class="site-icon-wrap">
+            <img class="site-icon-image" alt="">
+            <span class="site-icon-fallback"></span>
+          </div>
+          <div>
+            <h3 class="account-title"></h3>
+            <a class="account-url" href="#" target="_blank" rel="noreferrer noopener"></a>
+          </div>
+        </div>
+        <button type="button" class="danger-button delete-button">Supprimer</button>
+      </div>
+
+      <div class="account-grid">
+        <div>
+          <span class="field-label">Email / identifiant</span>
+          <p class="account-email"></p>
+        </div>
+        <div>
+          <span class="field-label">Mot de passe</span>
+          <div class="secret-row">
+            <input class="password-field" type="password" readonly>
+            <button type="button" class="ghost-button reveal-button">Voir</button>
+            <button type="button" class="ghost-button copy-button">Copier</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-block" hidden>
+        <span class="field-label">Note</span>
+        <p class="account-note"></p>
+      </div>
+
+      <div class="extra-block" hidden>
+        <span class="field-label">Informations optionnelles</span>
+        <div class="extra-grid"></div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "gestionnaire-comptes-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gestionnaire de comptes local avec stockage persistant via Docker",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
