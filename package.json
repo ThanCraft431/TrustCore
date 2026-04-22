@@ -4,6 +4,12 @@
   "private": true,
   "description": "Gestionnaire de comptes local avec stockage persistant via Docker",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build:css": "npx @tailwindcss/cli -i app.css -o output.css"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.2.4",
+    "daisyui": "^5.5.19",
+    "tailwindcss": "^4.2.4"
   }
 }

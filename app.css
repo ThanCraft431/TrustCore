@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@source "./index.html";
+@source "./app.js";
+@plugin "daisyui" {
+  themes: synthwave --default;
+}
