@@ -1,16 +1,47 @@
 {
-  "accounts": [],
-  "settings": {
-    "pinHash": "0a1f1256f9bac68e806442aa76455bb761af5414855efa23c1b3fd54477c0ba1",
-    "defaults": {
-      "siteEmail": "",
-      "country": "",
-      "city": "",
-      "firstName": "",
+  "profiles": [
+    {
+      "id": "fd87affd-b979-4885-b84d-f61c0c68169e",
+      "firstName": "Profil",
       "lastName": "",
-      "phone": "",
-      "recoveryEmail": "",
-      "securityQuestion": ""
+      "username": "profil-1789138321355",
+      "avatarColor": "#45f3ff",
+      "settings": {
+        "passwordHash": "0a1f1256f9bac68e806442aa76455bb761af5414855efa23c1b3fd54477c0ba1",
+        "defaults": {
+          "siteEmail": "",
+          "country": "",
+          "city": "",
+          "firstName": "",
+          "lastName": "",
+          "phone": "",
+          "recoveryEmail": "",
+          "securityQuestion": ""
+        }
+      },
+      "accounts": []
+    },
+    {
+      "id": "0939a4d3-fd5b-4426-a3c9-d6b14e0f4c4f",
+      "firstName": "Ethan",
+      "lastName": "Mare",
+      "username": "ethan",
+      "avatarColor": "#16d6e3",
+      "settings": {
+        "passwordHash": "5b318c04a3610e7ea3208376a4568de8d02f6e693e9d72f57a8d7b3e9eeee0fd",
+        "defaults": {
+          "siteEmail": "ethan.mare431@gmail.com",
+          "country": "France",
+          "city": "aix en provence",
+          "firstName": "Ethan",
+          "lastName": "Mare",
+          "phone": "",
+          "recoveryEmail": "",
+          "securityQuestion": ""
+        }
+      },
+      "accounts": []
     }
-  }
+  ],
+  "currentProfileId": "0939a4d3-fd5b-4426-a3c9-d6b14e0f4c4f"
 }

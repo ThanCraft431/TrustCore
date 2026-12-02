@@ -84,17 +84,47 @@ let currentAuthMode = "login";
 
 initApp();
 
-openModalButton.addEventListener("click", () => openModal(accountModal));
-openSettingsButton.addEventListener("click", () => openModal(settingsModal));
-lockAppButton.addEventListener("click", lockApplication);
-lockFromSettingsButton.addEventListener("click", () => {
+window.__openSettings = () => {
+  if (!settingsModal || !pinScreen.classList.contains("hidden")) {
+    return;
+  }
+
+  try {
+    populateSettingsForm();
+    hideInlineMessage(settingsMessage);
+  } catch (error) {
+    console.error("Impossible d'ouvrir les parametres:", error);
+  }
+
+  settingsModal.classList.remove("hidden");
+  settingsModal.style.display = "grid";
+  settingsModal.setAttribute("aria-hidden", "false");
+
+  const firstInput = settingsModal.querySelector("input, textarea");
+  if (firstInput) {
+    setTimeout(() => firstInput.focus(), 30);
+  }
+};
+
+openModalButton?.addEventListener("click", () => openModal(accountModal));
+openSettingsButton?.addEventListener("click", () => window.__openSettings());
+lockAppButton?.addEventListener("click", lockApplication);
+lockFromSettingsButton?.addEventListener("click", () => {
   closeModal(settingsModal);
   lockApplication();
 });
-deleteProfileButton.addEventListener("click", deleteCurrentProfile);
-logoutButton.addEventListener("click", logoutApplication);
-showCreateModeButton.addEventListener("click", () => showPinScreen("setup"));
-showLoginModeButton.addEventListener("click", () => showPinScreen("unlock"));
+deleteProfileButton?.addEventListener("click", deleteCurrentProfile);
+logoutButton?.addEventListener("click", logoutApplication);
+showCreateModeButton?.addEventListener("click", () => showPinScreen("setup"));
+showLoginModeButton?.addEventListener("click", () => showPinScreen("unlock"));
+
+if (openSettingsButton && settingsModal) {
+  openSettingsButton.onclick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    openModal(settingsModal);
+  };
+}
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") {
@@ -111,6 +141,14 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const settingsTrigger = event.target.closest("#openSettingsButton");
+  if (settingsTrigger) {
+    event.preventDefault();
+    event.stopPropagation();
+    window.__openSettings();
+    return;
+  }
+
   const closeButton = event.target.closest("[data-close-modal]");
   if (closeButton) {
     closeModal(document.querySelector(`#${closeButton.dataset.closeModal}`));
@@ -832,6 +870,7 @@ function openModal(modal) {
   }
 
   modal.classList.remove("hidden");
+  modal.style.display = "grid";
   modal.setAttribute("aria-hidden", "false");
 
   const firstInput = modal.querySelector("input, textarea");
@@ -846,6 +885,7 @@ function closeModal(modal) {
   }
 
   modal.classList.add("hidden");
+  modal.style.display = "";
   modal.setAttribute("aria-hidden", "true");
 
   if (modal === secureActionModal) {
